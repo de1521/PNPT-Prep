@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>PNPT Prep Hub</title>
+<style>
+  :root{
+    --bg:#0e141b; --panel:#161f2b; --panel-2:#1c2838; --line:#263447;
+    --fg:#e7eef6; --muted:#8aa0b6; --faint:#60748c;
+    --accent:#35d6a6;
+    --g-map:#35d6a6;   /* attack maps */
+    --g-cheat:#f2b347; /* cheat sheets */
+    --g-write:#8b7cf0; /* writeups */
+    --chip-bg:#1d2a3a;
+    --radius:14px;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+    color-scheme:dark;
+  }
+  @media (prefers-color-scheme:light){
+    :root:not([data-theme="dark"]){
+      --bg:#f4f7fa; --panel:#ffffff; --panel-2:#f0f4f8; --line:#d8e1ea;
+      --fg:#17222e; --muted:#54657a; --faint:#8295a8;
+      --accent:#0f9e78;
+      --g-map:#0f9e78; --g-cheat:#b9791a; --g-write:#5a4bc4;
+      --chip-bg:#eef3f8; color-scheme:light;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#f4f7fa; --panel:#ffffff; --panel-2:#f0f4f8; --line:#d8e1ea;
+    --fg:#17222e; --muted:#54657a; --faint:#8295a8;
+    --accent:#0f9e78;
+    --g-map:#0f9e78; --g-cheat:#b9791a; --g-write:#5a4bc4;
+    --chip-bg:#eef3f8; color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.5;margin:0}
+  .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
+  .head-inner{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+  .brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h1{font-family:var(--mono);font-size:1.25rem;font-weight:600;margin:0;letter-spacing:-.01em}
+  .by{font-size:.72rem;color:var(--faint);font-family:var(--mono)}
+  .tag{color:var(--accent)}
+  .sub{color:var(--muted);font-size:.84rem;margin-top:6px;font-family:var(--mono)}
+  .controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+  #q{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);color:var(--fg);
+     font-family:var(--mono);font-size:.9rem;padding:9px 12px;border-radius:10px}
+  #q::placeholder{color:var(--faint)}
+  #q:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .btn{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:var(--mono);
+       font-size:.8rem;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .btn:hover{color:var(--fg);border-color:var(--accent)}
+  main{padding-block:18px 48px}
+  .grouplbl{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+            color:var(--faint);margin:26px 4px 10px;display:flex;align-items:center;gap:8px}
+  .grouplbl::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gc)}
+  .grouplbl .ct{color:var(--faint);font-size:.68rem;margin-left:auto}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+  a.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);
+         border-left:3px solid var(--gc);border-radius:var(--radius);padding:13px 15px;color:var(--fg);transition:border-color .15s,transform .15s}
+  a.card:hover{border-color:var(--gc);transform:translateY(-1px)}
+  a.card .nm{font-weight:600;font-size:.96rem;display:flex;align-items:center;gap:8px}
+  a.card .nm .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+                color:var(--gc);border:1px solid var(--gc);border-radius:5px;padding:1px 5px;opacity:.85}
+  a.card .ds{color:var(--muted);font-size:.82rem;margin-top:5px;line-height:1.45}
+  a.card.hidden{display:none}
+  .nores{display:none;text-align:center;color:var(--muted);font-family:var(--mono);padding:40px 0}
+  .nores.show{display:block}
+  footer{border-top:1px solid var(--line);color:var(--faint);font-family:var(--mono);font-size:.74rem;
+         padding-block:18px 10px;line-height:1.8;margin-top:30px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="brand">
+      <h1>PNPT <span class="tag">Prep Hub</span></h1>
+      <span class="by">// Red</span>
+    </div>
+    <div class="sub">Attack maps, command cheat sheets &amp; lab writeups — my road to the PNPT.</div>
+    <div class="controls">
+      <input id="q" type="text" placeholder="search a map, tool, or topic…  (try 'pivot', 'sam', 'linux')" autocomplete="off" aria-label="Search">
+      <button class="btn" id="theme" title="toggle theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="grouplbl" style="--gc:var(--g-map)">Attack Maps <span class="ct">12</span></div>
+  <div class="grid" data-group>
+    <a class="card" style="--gc:var(--g-map)" href="pnpt-attack-map.html"><div class="nm"><span class="k">map</span>PNPT Attack Map</div><div class="ds">Full kill chain: OSINT → scan → foothold → privesc → loot → pivot → AD → report.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="pnpt-checklist-map.html"><div class="nm"><span class="k">map</span>Exam Checklist</div><div class="ds">Every phase as tickable exam-day steps so nothing gets skipped under pressure.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="linux-privesc-map.html"><div class="nm"><span class="k">new</span>Linux PrivEsc</div><div class="ds">Local root paths: sudo, SUID, cron, wildcard injection, caps, cred leaks, kernel.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="windows-privesc-map.html"><div class="nm"><span class="k">map</span>Windows PrivEsc</div><div class="ds">Service misconfigs, token abuse, and the road to SYSTEM on Windows.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="windows-credentials-map.html"><div class="nm"><span class="k">map</span>Windows Credentials</div><div class="ds">Harvesting creds — SAM, LSASS, mimikatz, secretsdump.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="sam-map.html"><div class="nm"><span class="k">map</span>SAM Dump &amp; Crack</div><div class="ds">Pulling SAM + SYSTEM hives, secretsdump, cracking NTLM.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="printspoofer-map.html"><div class="nm"><span class="k">map</span>PrintSpoofer</div><div class="ds">SeImpersonatePrivilege → SYSTEM via named-pipe abuse.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="rogue-potato-map.html"><div class="nm"><span class="k">map</span>Rogue Potato</div><div class="ds">Token impersonation → SYSTEM when PrintSpoofer won't fire.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="wreath-webserver-map.html"><div class="nm"><span class="k">map</span>Wreath — Web Server</div><div class="ds">Owning the internet-facing box: Webmin CVE-2019-15107 → root.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="wreath-pivot-map.html"><div class="nm"><span class="k">map</span>Wreath — Pivot</div><div class="ds">Pivoting from prod-serv into the internal 10.200.x network.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="pivoting-map.html"><div class="nm"><span class="k">map</span>Pivoting Overview</div><div class="ds">Tunnels, port forwards, SOCKS and proxychains at a glance.</div></a>
+    <a class="card" style="--gc:var(--g-map)" href="file-transfer-map.html"><div class="nm"><span class="k">map</span>File Transfer</div><div class="ds">Getting files on/off targets — wget, curl, SMB, http.server, base64.</div></a>
+  </div>
+
+  <div class="grouplbl" style="--gc:var(--g-cheat)">Cheat Sheets <span class="ct">3</span></div>
+  <div class="grid" data-group>
+    <a class="card" style="--gc:var(--g-cheat)" href="pnpt-exam-methodology.html"><div class="nm"><span class="k">ref</span>Exam Methodology</div><div class="ds">5-phase methodology map + 7 golden rules for exam day.</div></a>
+    <a class="card" style="--gc:var(--g-cheat)" href="pnpt-pivot-playbook.html"><div class="nm"><span class="k">ref</span>Pivot Playbook</div><div class="ds">Full pivot attack-chain command reference, Phases 0–8.</div></a>
+    <a class="card" style="--gc:var(--g-cheat)" href="pivoting-cheatsheet.html"><div class="nm"><span class="k">ref</span>Pivoting Cheat Sheet</div><div class="ds">4 tools side by side — plink / socat / chisel / sshuttle + decision tree.</div></a>
+  </div>
+
+  <div class="grouplbl" style="--gc:var(--g-write)">Writeups <span class="ct">6</span></div>
+  <div class="grid" data-group>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/wreath-pivot-writeup.md"><div class="nm"><span class="k">md</span>Wreath Pivot</div><div class="ds">Routing problem → chisel tunnel → proxychains → FoxyProxy → GitStack.</div></a>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/sam-to-pass-the-hash-writeup.md"><div class="nm"><span class="k">md</span>SAM → Pass-the-Hash</div><div class="ds">SAM + SYSTEM hives → secretsdump → authenticating with the hash.</div></a>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/windows-privesc-sam-task11.md"><div class="nm"><span class="k">md</span>Wreath Task 11 — SAM</div><div class="ds">Windows privesc via the SAM database.</div></a>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/windows-privesc-pass-the-hash-task12.md"><div class="nm"><span class="k">md</span>Wreath Task 12 — PtH</div><div class="ds">Pass-the-Hash, start to finish.</div></a>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/pnpt-methodology.md"><div class="nm"><span class="k">md</span>PNPT Methodology</div><div class="ds">My working methodology notes for the exam.</div></a>
+    <a class="card" style="--gc:var(--g-write)" href="https://github.com/de1521/PNPT-Prep/blob/main/pivoting.md"><div class="nm"><span class="k">md</span>Pivoting Notes</div><div class="ds">Longform pivoting notes and gotchas.</div></a>
+  </div>
+
+  <div class="nores" id="nores">no match — try another term</div>
+
+  <footer>
+    Built by Red as part of my PNPT prep · Built with AI assistance for formatting<br>
+    Licensed CC BY-NC 4.0 — free to use and share with credit, not for sale.
+  </footer>
+</main>
+
+<script>
+  var q=document.getElementById('q'),cards=[].slice.call(document.querySelectorAll('a.card')),
+      groups=[].slice.call(document.querySelectorAll('[data-group]')),nores=document.getElementById('nores');
+  q.addEventListener('input',function(){
+    var t=q.value.trim().toLowerCase(),any=false;
+    cards.forEach(function(c){
+      var hit=!t||c.textContent.toLowerCase().indexOf(t)>-1;
+      c.classList.toggle('hidden',!hit); if(hit)any=true;
+    });
+    groups.forEach(function(g){
+      var lbl=g.previousElementSibling;
+      var shown=[].slice.call(g.querySelectorAll('a.card')).some(function(c){return !c.classList.contains('hidden')});
+      g.style.display=shown?'':'none'; if(lbl&&lbl.classList.contains('grouplbl'))lbl.style.display=shown?'':'none';
+    });
+    nores.classList.toggle('show',!any);
+  });
+  var th=document.getElementById('theme');
+  th.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme',cur==='light'?'dark':'light');
+  });
+</script>
+</body>
+</html>
